@@ -1,0 +1,116 @@
+@startuml
+
+skinparam classAttributeIconSize 0
+
+enum TipoContenido {
+    TEXTUAL
+    MIXTO
+    IMAGEN
+}
+
+enum EstadoDocumento {
+    PENDIENTE
+    VALIDADO
+    CONVERTIDO
+    NO_CONVERTIDO
+    EN_PROCESO
+}
+
+enum Herramienta {
+    WAVE
+    EPUBCHECK
+}
+
+class Documento {
+    -nombreArchivo: String
+    -rutaArchivo: String
+    -tamaño: Float
+    -estado: EstadoDocumento
+    -version: String
+    -numeroPaginas: int
+}
+
+class DocumentoPDF {
+    -tipoContenido: TipoContenido
+    -tieneEtiquetas: bool
+
+    +obtenerContenido()
+    +analizarEstructuraInicial()
+    +validarFormato()
+    +cargar(ruta: String)
+    +obtenerMetadatos()
+}
+
+class ArchivoEPUB {
+    -metadatosAccesibilidad: String
+    -secuenciaValidacion: String
+    -incluyeNavegacion: bool
+    -recursosIncluidos: String
+
+    +generarManifest()
+    +empaquetarContenido()
+    +exportarEPUB()
+}
+
+class ArchivoHTML {
+    -etiquetasSemanticas: String
+    -nivelAccesibilidad: String
+    -cantidadEtiquetas: int
+    -lenguajeHTML: String
+
+    +analizarEstructuraSemantica()
+    +exportarHTML()
+}
+
+class ReporteConversion {
+    -idReporte: int
+    -fechaGeneracion: Date
+    -resumenErrores: String
+    -resumenAdvertencias: String
+
+    +generarReporte()
+    +exportarReporte()
+}
+
+class ConversorFormato {
+    -formatoDestino: String
+    -fechaConversion: Date
+    -tiempoEjecucion: float
+
+    +convertirPDFaHTML()
+    +convertirPDFaEPUB()
+}
+
+class ValidadorAccesibilidad {
+    -herramienta: Herramienta
+    -resultado: String
+    -fechaValidacion: Date
+
+    +validarArchivo()
+}
+
+' ----------------------- RELACIONES -----------------------
+
+' Documento contiene archivos derivados
+Documento --> DocumentoPDF : contiene >
+Documento --> ArchivoHTML : contiene >
+Documento --> ArchivoEPUB : contiene >
+
+' Enums usados por clases
+Documento --> EstadoDocumento : usa >
+DocumentoPDF --> TipoContenido : usa >
+ValidadorAccesibilidad --> Herramienta : usa >
+
+' Conversiones
+DocumentoPDF "1" --> "1" ConversorFormato : es procesado por >
+ConversorFormato "1" --> "0..1" ArchivoHTML : genera >
+ConversorFormato "1" --> "0..1" ArchivoEPUB : genera >
+
+' Validaciones
+ArchivoHTML --> ValidadorAccesibilidad : valida >
+ArchivoEPUB --> ValidadorAccesibilidad : valida >
+
+' Reporte final
+ConversorFormato --> ReporteConversion : produce >
+
+@enduml

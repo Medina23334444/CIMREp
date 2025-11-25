@@ -1,0 +1,148 @@
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Prototipo de conversión</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <script>
+        mermaid.initialize({
+            startOnLoad: true
+        });
+    </script>
+</head>
+
+<body>
+
+    <div class="row">
+        <div class="col-md-10 m-auto my-5">
+            <div class="card">
+                <div class="card-header">
+                    <strong>Diagrama de clases con Mermaid (PIM)</strong>
+                </div>
+                <div class="card-body">
+                    <p>
+                       Este documento crea un diagrama que refleja la lógica de un prototipo de conversion de Pdf a HTML y EPUB
+                        <a target="_blank"
+                            href="https://mermaid.live/">Live editor</a>
+                    </p>
+
+                    <pre class="mermaid">
+classDiagram
+direction LR
+
+class Documento {
+    -nombreArchivo: String
+    -rutaArchivo: String
+    -tamaño: Float
+    -estado: EstadoDocumento
+    -version: String
+    -numeroPaginas: int
+}
+
+class DocumentoPDF {
+    -tipoContenido: TipoContenido
+    -tieneEtiquetas: bool
+    +obtenerContenido()
+    +analizarEstructuraInicial()
+    +validarFormato()
+    +cargar(ruta: String)
+    +obtenerMetadatos()
+}
+
+class ArchivoEPUB {
+    -metadatosAccesibilidad: String
+    -secuenciaValidacion: String
+    -incluyeNavegacion: bool
+    -recursosIncluso: String
+    +generarManifest()
+    +empaquetarContenido()
+    +exportarEPUB()
+}
+
+class ArchivoHTML {
+    -etiquetasSemanticas: String
+    -nivelAccesibilidad: String
+    -cantidadEtiquetas: int
+    -lenguajeHTML: String
+    +analizarEstructuraSemantica()
+    +exportarHTML()
+}
+
+class ReporteConversion {
+    -idReporte: int
+    -fechaGeneracion: Date
+    -resumenErrores: String
+    -resumenAdvertencias: String
+    +generarReporte()
+    +exportarReporte()
+}
+
+class ConversorFormato {
+    -formatoDestino: String
+    -fechaConversion: Date
+    -tiempoEjecucion: float
+    +convertirPDFaHTML()
+    +convertirPDFaEPUB()
+}
+
+class ValidadorAccesibilidad {
+    -herramienta: Herramienta
+    -resultado: String
+    -fechaValidacion: Date
+    +validarArchivo()
+}
+
+class TipoContenido {
+    <enumeration>
+        TEXTUAL
+        MIXTO
+        IMAGEN
+    </enumeration>
+    
+}
+
+class EstadoDocumento {
+    <enumeration>
+    PENDIENTE
+    VALIDADO
+    CONVERTIDO
+    NO_CONVERTIDO
+    EN_PROCESO
+    </enumeration>
+}
+
+class Herramienta {
+    <enumeration>
+    WAVE
+    EPUBCHECK
+    </enumeration>
+}
+
+Documento --> DocumentoPDF : contiene
+Documento --> ArchivoHTML : contiene
+Documento --> ArchivoEPUB : contiene
+
+DocumentoPDF --> TipoContenido : usa
+Documento --> EstadoDocumento : usa
+ValidadorAccesibilidad --> Herramienta : usa
+
+DocumentoPDF --> ConversorFormato : procesado por
+ConversorFormato --> ArchivoHTML : genera
+ConversorFormato --> ArchivoEPUB : genera
+
+ArchivoHTML --> ValidadorAccesibilidad : valida
+ArchivoEPUB --> ValidadorAccesibilidad : valida
+
+ConversorFormato --> ReporteConversion : produce
+                    </pre>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+</body>
+
+</html>

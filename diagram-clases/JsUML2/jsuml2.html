@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Diagrama jsUML2 - Conversión (Documento → HTML/EPUB)</title>
+
+  <link type="text/css" rel="stylesheet" href="https://www.uco.es/~in1rosaj/tools/jsUML2/ejemplos/css/UDStyle.css" media="screen" />
+  <script type="text/javascript" src="https://www.uco.es/~in1rosaj/tools/jsUML2/ejemplos/UDCore.js"></script>
+  <script type="text/javascript" src="https://www.uco.es/~in1rosaj/tools/jsUML2/ejemplos/UDModules.js"></script>
+
+  <style>
+    body { font-family: Arial, sans-serif; padding: 18px; background: #fafafa; }
+    .card { border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .card-body { padding: 18px; }
+    #classDiagram { background: white; border: 1px solid #e3e3e3; margin-top: 12px; }
+    .note { font-size: 13px; color:#666; margin-bottom:10px; }
+  </style>
+
+
+</head>
+
+<body>
+  <div class="card">
+    <div class="card-body">
+      <h3>Diagrama jsUML2 — Prototipo de conversión</h3>
+      <p class="note">
+        Este documento crea un diagrama que refleja la lógica de un prototipo de conversion de Pdf a HTML y EPUB,
+      </p>
+
+      <div id="classDiagram" style="width:1200px; height:800px;"></div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    window.onload = function () {
+      var classDiagram = new UMLClassDiagram({ id: 'classDiagram', width: 1400, height: 800 });
+      classDiagram.setName('Modelo PIM - Conversión de Documentos');
+
+      // ---------- CLASES ----------
+      var Documento = new UMLClass({ x: 600, y: 40 });
+      Documento.setName("Documento");
+      Documento.addAttribute('-nombreArchivo: String');
+      Documento.addAttribute('-rutaArchivo: String');
+      Documento.addAttribute('-tamaño: Float');
+      Documento.addAttribute('-estado: EstadoDocumento');
+      Documento.addAttribute('-version: String');
+      Documento.addAttribute('-numeroPaginas: int');
+
+      var DocumentoPDF = new UMLClass({ x: 50, y: 300 });
+      DocumentoPDF.setName("DocumentoPDF");
+      DocumentoPDF.addAttribute('-tipoContenido: TipoContenido');
+      DocumentoPDF.addAttribute('-tieneEtiquetas: bool');
+      DocumentoPDF.addOperation('+obtenerContenido()');
+      DocumentoPDF.addOperation('+analizarEstructuraInicial()');
+      DocumentoPDF.addOperation('+validarFormato()');
+      DocumentoPDF.addOperation('+cargar(ruta: String)');
+      DocumentoPDF.addOperation('+obtenerMetadatos()');
+
+      var ConversorFormato = new UMLClass({ x: 600, y: 600 });
+      ConversorFormato.setName("ConversorFormato");
+      ConversorFormato.addAttribute('-formatoDestino: String');
+      ConversorFormato.addAttribute('-fechaConversion: Date');
+      ConversorFormato.addAttribute('-tiempoEjecucion: float');
+      ConversorFormato.addOperation('+convertirPDFaHTML()');
+      ConversorFormato.addOperation('+convertirPDFaEPUB()');
+
+      var ArchivoHTML = new UMLClass({ x: 1100, y: 300 });
+      ArchivoHTML.setName("ArchivoHTML");
+      ArchivoHTML.addAttribute('-etiquetasSemanticas: String');
+      ArchivoHTML.addAttribute('-nivelAccesibilidad: String');
+      ArchivoHTML.addAttribute('-cantidadEtiquetas: int');
+      ArchivoHTML.addAttribute('-lenguajeHTML: String');
+      ArchivoHTML.addOperation('+analizarEstructuraSemantica()');
+      ArchivoHTML.addOperation('+exportarHTML()');
+
+      var ArchivoEPUB = new UMLClass({ x: 400, y: 300 });
+      ArchivoEPUB.setName("ArchivoEPUB");
+      ArchivoEPUB.addAttribute('-metadatosAccesibilidad: String');
+      ArchivoEPUB.addAttribute('-secuenciaValidacion: String');
+      ArchivoEPUB.addAttribute('-incluyeNavegacion: bool');
+      ArchivoEPUB.addAttribute('-recursosIncluidos: String');
+      ArchivoEPUB.addOperation('+generarManifest()');
+      ArchivoEPUB.addOperation('+empaquetarContenido()');
+      ArchivoEPUB.addOperation('+exportarEPUB()');
+
+      var ValidadorAccesibilidad = new UMLClass({ x: 800, y: 300 });
+      ValidadorAccesibilidad.setName("ValidadorAccesibilidad");
+      ValidadorAccesibilidad.addAttribute('-herramienta: Herramienta');
+      ValidadorAccesibilidad.addAttribute('-resultado: String');
+      ValidadorAccesibilidad.addAttribute('-fechaValidacion: Date');
+      ValidadorAccesibilidad.addOperation('+validarArchivo()');
+
+      var ReporteConversion = new UMLClass({ x: 200, y: 600 });
+      ReporteConversion.setName("ReporteConversion");
+      ReporteConversion.addAttribute('-idReporte: int');
+      ReporteConversion.addAttribute('-fechaGeneracion: Date');
+      ReporteConversion.addAttribute('-resumenErrores: String');
+      ReporteConversion.addAttribute('-resumenAdvertencias: String');
+      ReporteConversion.addOperation('+generarReporte()');
+      ReporteConversion.addOperation('+exportarReporte()');
+
+      // ---------- Enumeraciones----------
+      var TipoContenido = new UMLClass({ x: 100, y: 500 });
+      TipoContenido.setName("TipoContenido")
+      TipoContenido.addAttribute('TEXTUAL');
+      TipoContenido.addAttribute('MIXTO');
+      TipoContenido.addAttribute('IMAGEN');
+
+      var EstadoDocumento = new UMLClass({ x: 200, y: 140 });
+      EstadoDocumento.setName("EstadoDocumento");
+      EstadoDocumento.addAttribute('PENDIENTE');
+      EstadoDocumento.addAttribute('VALIDADO');
+      EstadoDocumento.addAttribute('CONVERTIDO');
+      EstadoDocumento.addAttribute('NO_CONVERTIDO');
+      EstadoDocumento.addAttribute('EN_PROCESO');
+
+      var Herramienta = new UMLClass({ x: 800, y: 450 });
+      Herramienta.setName("Herramienta");
+      Herramienta.addAttribute('WAVE');
+      Herramienta.addAttribute('EPUBCHECK');
+
+      // ---------- AÑADIR AL DIAGRAMA ----------
+      classDiagram.addElement(Documento);
+      classDiagram.addElement(DocumentoPDF);
+      classDiagram.addElement(ConversorFormato);
+      classDiagram.addElement(ArchivoHTML);
+      classDiagram.addElement(ArchivoEPUB);
+      classDiagram.addElement(ValidadorAccesibilidad);
+      classDiagram.addElement(ReporteConversion);
+      classDiagram.addElement(TipoContenido);
+      classDiagram.addElement(EstadoDocumento);
+      classDiagram.addElement(Herramienta);
+
+      // ---------- RELACIONES ----------
+      var relDocPdf = new UMLAssociation({ a: Documento, b: DocumentoPDF });
+      relDocPdf.setValue('name', 'contiene');
+      relDocPdf.setMultiplicityA('1');
+      relDocPdf.setMultiplicityB('0..1');
+      classDiagram.addElement(relDocPdf);
+
+      var relDocHtml = new UMLAssociation({ a: Documento, b: ArchivoHTML });
+      relDocHtml.setValue('name', 'contiene');
+      relDocHtml.setMultiplicityA('1');
+      relDocHtml.setMultiplicityB('0..1');
+      classDiagram.addElement(relDocHtml);
+
+      var relDocEpub = new UMLAssociation({ a: Documento, b: ArchivoEPUB });
+      relDocEpub.setValue('name', 'contiene');
+      relDocEpub.setMultiplicityA('1');
+      relDocEpub.setMultiplicityB('0..1');
+      classDiagram.addElement(relDocEpub);
+
+      // DocumentoPDF usa TipoContenido (dependencia)
+      var depTipo = new UMLDependency({ a: DocumentoPDF, b: TipoContenido });
+      classDiagram.addElement(depTipo);
+
+      // Documento usa EstadoDocumento (dependencia)
+      var depEstado = new UMLDependency({ a: Documento, b: EstadoDocumento });
+      classDiagram.addElement(depEstado);
+
+      // ValidadorAccesibilidad usa Herramienta (dependencia)
+      var depHerr = new UMLDependency({ a: ValidadorAccesibilidad, b: Herramienta });
+      classDiagram.addElement(depHerr);
+
+      // Conversor procesa DocumentoPDF (asociación/composición según preferencia)
+      var compProcesa = new UMLAssociation({ a: DocumentoPDF, b: ConversorFormato });
+      compProcesa.setValue('name', 'procesado_por');
+      compProcesa.setMultiplicityA('1');
+      compProcesa.setMultiplicityB('1');
+      classDiagram.addElement(compProcesa);
+
+      // Conversor genera ArchivoHTML y ArchivoEPUB (composiciones)
+      var compHtml = new UMLAssociation({ a: ConversorFormato, b: ArchivoHTML });
+      compHtml.setValue('name', 'genera');
+      compHtml.setMultiplicityA('1');
+      compHtml.setMultiplicityB('0..1');
+      classDiagram.addElement(compHtml);
+
+      var compEpub = new UMLAssociation({ a: ConversorFormato, b: ArchivoEPUB });
+      compEpub.setValue('name', 'genera');
+      compEpub.setMultiplicityA('1');
+      compEpub.setMultiplicityB('0..1');
+      classDiagram.addElement(compEpub);
+
+      // ArchivoHTML / ArchivoEPUB -> ValidadorAccesibilidad (asociación)
+      var asocHtmlVal = new UMLAssociation({ a: ArchivoHTML, b: ValidadorAccesibilidad });
+      asocHtmlVal.setValue('name', 'valida');
+      asocHtmlVal.setMultiplicityA('1');
+      asocHtmlVal.setMultiplicityB('0..1');
+      classDiagram.addElement(asocHtmlVal);
+
+      var asocEpubVal = new UMLAssociation({ a: ArchivoEPUB, b: ValidadorAccesibilidad });
+      asocEpubVal.setValue('name', 'valida');
+      asocEpubVal.setMultiplicityA('1');
+      asocEpubVal.setMultiplicityB('0..1');
+      classDiagram.addElement(asocEpubVal);
+
+      // Conversor produce ReporteConversion
+      var asocConvRep = new UMLAssociation({ a: ConversorFormato, b: ReporteConversion });
+      asocConvRep.setValue('name', 'produce');
+      asocConvRep.setMultiplicityA('1');
+      asocConvRep.setMultiplicityB('0..1');
+      classDiagram.addElement(asocConvRep);
+
+      // ---------- DIBUJAR ----------
+      classDiagram.draw();
+      classDiagram.interaction(true);
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,107 @@
+classDiagram
+direction LR
+
+class Documento {
+    -nombreArchivo: String
+    -rutaArchivo: String
+    -tamaño: Float
+    -estado: EstadoDocumento
+    -version: String
+    -numeroPaginas: int
+}
+
+class DocumentoPDF {
+    -tipoContenido: TipoContenido
+    -tieneEtiquetas: bool
+    +obtenerContenido()
+    +analizarEstructuraInicial()
+    +validarFormato()
+    +cargar(ruta: String)
+    +obtenerMetadatos()
+}
+
+class ArchivoEPUB {
+    -metadatosAccesibilidad: String
+    -secuenciaValidacion: String
+    -incluyeNavegacion: bool
+    -recursosIncluso: String
+    +generarManifest()
+    +empaquetarContenido()
+    +exportarEPUB()
+}
+
+class ArchivoHTML {
+    -etiquetasSemanticas: String
+    -nivelAccesibilidad: String
+    -cantidadEtiquetas: int
+    -lenguajeHTML: String
+    +analizarEstructuraSemantica()
+    +exportarHTML()
+}
+
+class ReporteConversion {
+    -idReporte: int
+    -fechaGeneracion: Date
+    -resumenErrores: String
+    -resumenAdvertencias: String
+    +generarReporte()
+    +exportarReporte()
+}
+
+class ConversorFormato {
+    -formatoDestino: String
+    -fechaConversion: Date
+    -tiempoEjecucion: float
+    +convertirPDFaHTML()
+    +convertirPDFaEPUB()
+}
+
+class ValidadorAccesibilidad {
+    -herramienta: Herramienta
+    -resultado: String
+    -fechaValidacion: Date
+    +validarArchivo()
+}
+
+class TipoContenido {
+    <enumeration>
+        TEXTUAL
+        MIXTO
+        IMAGEN
+    </enumeration>
+    
+}
+
+class EstadoDocumento {
+    <enumeration>
+    PENDIENTE
+    VALIDADO
+    CONVERTIDO
+    NO_CONVERTIDO
+    EN_PROCESO
+    </enumeration>
+}
+
+class Herramienta {
+    <enumeration>
+    WAVE
+    EPUBCHECK
+    </enumeration>
+}
+
+Documento --> DocumentoPDF : contiene
+Documento --> ArchivoHTML : contiene
+Documento --> ArchivoEPUB : contiene
+
+DocumentoPDF --> TipoContenido : usa
+Documento --> EstadoDocumento : usa
+ValidadorAccesibilidad --> Herramienta : usa
+
+DocumentoPDF --> ConversorFormato : procesado por
+ConversorFormato --> ArchivoHTML : genera
+ConversorFormato --> ArchivoEPUB : genera
+
+ArchivoHTML --> ValidadorAccesibilidad : valida
+ArchivoEPUB --> ValidadorAccesibilidad : valida
+
+ConversorFormato --> ReporteConversion : produce
